@@ -10,27 +10,45 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
 
-# 2. Add the executable 
+# Generate the interface
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "srv/GetDirection.srv"
+  DEPENDENCIES sensor_msgs
+)
+
+# 2. Add the executables
 add_executable(patrol_node src/patrol.cpp)
+add_executable(direction_service_node src/direction_service.cpp)
 
-# 3. Link the dependencies to the executable
+# 3. Add dependencies (including the local package for the custom srv)
 ament_target_dependencies(patrol_node 
   rclcpp 
   sensor_msgs 
   geometry_msgs
 )
 
-# 4. Install the executable 
+ament_target_dependencies(direction_service_node 
+  rclcpp 
+  sensor_msgs 
+)
+
+# 4. Link the interface type support to BOTH nodes
+rosidl_get_typesupport_target(cpp_typesupport_target "${PROJECT_NAME}" "rosidl_typesupport_cpp")
+target_link_libraries(patrol_node "${cpp_typesupport_target}")
+target_link_libraries(direction_service_node "${cpp_typesupport_target}")
+
+# 5. Install the executables
 install(TARGETS
   patrol_node
+  direction_service_node
   DESTINATION lib/${PROJECT_NAME}
 )
 
-# 5. Install the launch files
+# 6. Install the launch and rviz files
 install(DIRECTORY launch rviz
   DESTINATION share/${PROJECT_NAME}
 )
 
 ament_package()
-
