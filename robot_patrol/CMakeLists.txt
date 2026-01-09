@@ -19,11 +19,12 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 )
 
 # 2. Add the executables
-add_executable(patrol_node src/patrol.cpp)
+add_executable(patrol_with_service_node src/patrol.cpp)
 add_executable(direction_service_node src/direction_service.cpp)
+add_executable(test_service_node src/test_service.cpp)
 
-# 3. Add dependencies (including the local package for the custom srv)
-ament_target_dependencies(patrol_node 
+# 3. Add dependencies (External packages only!)
+ament_target_dependencies(patrol_with_service_node 
   rclcpp 
   sensor_msgs 
   geometry_msgs
@@ -34,15 +35,25 @@ ament_target_dependencies(direction_service_node
   sensor_msgs 
 )
 
-# 4. Link the interface type support to BOTH nodes
+# REMOVED robot_patrol from here to fix your build error
+ament_target_dependencies(test_service_node
+  rclcpp
+  sensor_msgs
+)
+
+# 4. Link the interface type support to ALL nodes
+# This allows them to use the headers from GetDirection.srv
 rosidl_get_typesupport_target(cpp_typesupport_target "${PROJECT_NAME}" "rosidl_typesupport_cpp")
-target_link_libraries(patrol_node "${cpp_typesupport_target}")
+
+target_link_libraries(patrol_with_service_node "${cpp_typesupport_target}")
 target_link_libraries(direction_service_node "${cpp_typesupport_target}")
+target_link_libraries(test_service_node "${cpp_typesupport_target}")
 
 # 5. Install the executables
 install(TARGETS
-  patrol_node
+  patrol_with_service_node
   direction_service_node
+  test_service_node
   DESTINATION lib/${PROJECT_NAME}
 )
 

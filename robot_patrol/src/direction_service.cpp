@@ -29,19 +29,30 @@ private:
         float total_dist_front = 0.0;
         float total_dist_left = 0.0;
 
+         // Decision logic based on highest total distance
+        float min_dist_front = 10.0; // Start with a large value
+
         // Sum distances for each 60° section
         for (int i = 0; i < section_size; i++) total_dist_right += ranges[i];
-        for (int i = section_size; i < 2 * section_size; i++) total_dist_front += ranges[i];
         for (int i = 2 * section_size; i < total_rays; i++) total_dist_left += ranges[i];
 
-        // Decision logic based on highest total distance
-        if (total_dist_front >= total_dist_right && total_dist_front >= total_dist_left) {
+        // Find the closest object in the front section
+        for (int i = section_size; i < 2 * section_size; i++) {
+            if (ranges[i] < min_dist_front) {
+                min_dist_front = ranges[i];
+            }
+        }
+
+        // Decision logic
+        float threshold = 0.6; 
+        RCLCPP_INFO(this->get_logger(), "Min Front Dist: %f", min_dist_front);
+        if (min_dist_front > threshold) {
             response->direction = "forward";
         } else if (total_dist_left > total_dist_right) {
             response->direction = "left";
         } else {
             response->direction = "right";
-        }
+    }
 
         RCLCPP_INFO(this->get_logger(), "Service call: Selected %s", response->direction.c_str());
     }
