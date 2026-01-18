@@ -64,12 +64,43 @@ private:
     // --- Control Loop ---
     rclcpp::Rate loop_rate(10); // 10Hz
     while (rclcpp::ok()) {
-      // Logic for movement goes here!
-      
-      feedback->current_pos = current_pos_;
-      goal_handle->publish_feedback(feedback);
-      loop_rate.sleep();
+      // 1. Calculate distance to goal
+    double diff_x = goal->goal_pos.x - current_pos_.x;
+    double diff_y = goal->goal_pos.y - current_pos_.y;
+    double distance = std::sqrt(diff_x * diff_x + diff_y * diff_y);
+
+    // 2. Check if we reached the goal (threshold of 0.1 meters)
+    if (distance < 0.1) {
+        break; 
     }
+
+    // 3. Calculate target heading
+    double target_yaw = std::atan2(diff_y, diff_x);
+    double angle_error = target_yaw - current_pos_.theta;
+
+    // 4. Normalize the angle error to [-pi, pi]
+    while (angle_error > M_PI)  angle_error -= 2.0 * M_PI;
+    while (angle_error < -M_PI) angle_error += 2.0 * M_PI;
+
+    // 5. Create the velocity message
+    auto vel_msg = geometry_msgs::msg::Twist();
+    vel_msg.linear.x = 0.2;              // Fixed linear speed
+    vel_msg.angular.z = 0.5 * angle_error; // Turn towards the goal
+
+    cmd_pub_->publish(vel_msg);
+
+    // 6. Send feedback every second
+    feedback->current_pos = current_pos_;
+    goal_handle->publish_feedback(feedback);
+
+    loop_rate.sleep();
+  }
+
+  // Stop the robot and send result
+  cmd_pub_->publish(geometry_msgs::msg::Twist());
+  result->status = true;
+  goal_handle->succeed(result);
+}
   }
 
   // --- Variables ---
