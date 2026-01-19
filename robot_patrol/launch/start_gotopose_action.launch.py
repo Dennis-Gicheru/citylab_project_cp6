@@ -19,7 +19,10 @@ def generate_launch_description():
             package='robot_patrol',
             executable='go_to_pose_action_node',
             name='go_to_pose_action_server',
-            output='screen'
+            output='screen',
+            remappings=[
+                ('/odom', '/fastbot_1/odom'),
+                ('/cmd_vel', '/fastbot_1/cmd_vel')]
         ),
 
         # 3. Start RViz2

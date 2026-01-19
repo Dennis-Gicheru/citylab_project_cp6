@@ -14,6 +14,8 @@ find_package(rosidl_default_generators REQUIRED)
 find_package(action_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
 
 # Generate the interface
 rosidl_generate_interfaces(${PROJECT_NAME}
@@ -50,8 +52,7 @@ ament_target_dependencies(go_to_pose_action_node
   rclcpp_action
   geometry_msgs
   nav_msgs
-  tf2
-  tf2_geometry_msgs
+ 
 )
 # 4. Link the interface type support to ALL nodes
 # This allows them to use the headers from GetDirection.srv
