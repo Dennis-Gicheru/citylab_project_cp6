@@ -18,18 +18,13 @@ def generate_launch_description():
         Node(
             package='robot_patrol',
             executable='direction_service_node',
-            output='screen',
-            remappings=[
-                ('/scan', '/fastbot_1/scan')]
+            output='screen'
         ),
         # 2. Start the Patrol Node (The Client)
         Node(
             package='robot_patrol',
             executable='patrol_with_service_node',
-            output='screen',
-            remappings=[
-                ('/scan', '/fastbot_1/scan'),
-                ('/cmd_vel', '/fastbot_1/cmd_vel')]
+            output='screen'
         ),
         # 3. Start RViz2
         Node(
